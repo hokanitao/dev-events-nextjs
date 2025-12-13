@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import BookEvent from "@/components/BookEvent";
+import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
+import { IEvent } from "@/database/event.model";
+import EventCard from "@/components/EventCard";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -38,6 +41,9 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string }> 
   if (!description) return notFound();
 
   const bookings = 10;
+  const similarEvents: IEvent[] = await getSimilarEventsBySlug(slug);
+  console.log(similarEvents);
+
 
   return (
     <section id="event">
@@ -65,7 +71,7 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string }> 
             <EventDetailItem icon='/icons/audience.svg' alt='audience' label={audience} />
           </section>
 
-          <EventAgenda agendaItems={JSON.parse(agenda[0])} />
+          <EventAgenda agendaItems={agenda} />
 
           <section className="flex flex-col gap-2">
             <h2>About the Organizer</h2>
@@ -74,7 +80,7 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string }> 
 
           {tags?.[0] && (() => {
             try {
-              const parsedTags = JSON.parse(tags[0]);
+              const parsedTags = JSON.parse(tags);
               return <EventTags tags={parsedTags} />;
             } catch {
               return null;
@@ -98,6 +104,17 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string }> 
             <BookEvent />
           </div>
         </aside>
+      </div>
+
+      <div className="flex w-full flex-col gap-4 pt-20">
+        <h2>Similar Events</h2>
+        <div className="events">
+          {similarEvents.length > 0 && similarEvents.map((similarEvents: IEvent) => (
+            <EventCard key={similarEvents.title} {...similarEvents} />
+          ))
+          }
+        </div>
+
       </div>
     </section>
   )
